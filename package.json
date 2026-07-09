@@ -31,6 +31,9 @@
     "url": "https://github.com/cyphernetsecurity/cypherscan-ghost/issues"
   },
   "homepage": "https://github.com/cyphernetsecurity/cypherscan-ghost#readme",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "ghost-storage-base": "^1.0.0"
   }

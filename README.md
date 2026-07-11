@@ -1,22 +1,22 @@
-# CypherScan Ghost
+# CypherScan for Ghost
 
-CypherScan Ghost helps protect Ghost CMS uploads by scanning files before they are stored.
+Protect Ghost uploads before they reach production.
 
-It integrates directly with Ghost's storage adapter system and allows uploads to be validated through the CypherScan API before they become part of your content.
+CypherScan securely scans every uploaded file using a presigned upload workflow and can automatically block suspicious or malicious files before they become available inside Ghost CMS.
 
 ---
 
 ## Features
 
-- Scan images before storage
-- Scan media uploads
-- Scan file uploads
+- Secure presigned upload workflow
 - Malware detection
+- Secret detection
+- Automatic malicious file blocking
 - Configurable fail-open / fail-closed behavior
 - Local storage compatibility
-- Detailed debug logging
-- Simple configuration
-- Lightweight integration
+- Configurable request timeout
+- Debug logging
+- Lightweight Ghost storage adapter
 
 ---
 
@@ -24,15 +24,15 @@ It integrates directly with Ghost's storage adapter system and allows uploads to
 
 - Ghost CMS 6.x
 - Node.js 20+
-- A CypherScan API key
+- CypherScan API key
 
 ---
 
 ## Installation
 
-Clone or install the adapter inside your Ghost installation:
+Clone or install the storage adapter inside your Ghost installation:
 
-```bash
+```text
 content/adapters/storage/cypherscan
 ```
 
@@ -78,49 +78,91 @@ Example:
 
 ## How it works
 
-```
+When a file is uploaded:
+
+1. The storage adapter requests a presigned upload URL from the CypherScan API.
+2. The file is uploaded securely to temporary object storage.
+3. CypherScan scans the uploaded object.
+4. A scan verdict is returned.
+5. Clean files remain available.
+6. Suspicious or malicious files are automatically blocked.
+
+---
+
+## Architecture
+
+```text
 Ghost Upload
-
-        │
-
-        ▼
-
+      │
+      ▼
 CypherScan Storage Adapter
-
-        │
-
-        ▼
-
-CypherScan API
-
-        │
-
-        ▼
-
-Clean
-        │
-        ▼
-Stored
-
-or
-
-Malicious
-        │
-        ▼
-Blocked
+      │
+      ▼
+Request Presigned Upload URL
+      │
+      ▼
+Temporary Secure Upload
+      │
+      ▼
+CypherScan Scan
+      │
+      ▼
+Verdict
+      │
+      ├── Clean ─────► Upload allowed
+      │
+      └── Blocked ───► Upload rejected
 ```
 
 ---
 
-## failOpen
+## Example
 
-When enabled:
+```text
+Upload detected
 
-- API unavailable → upload allowed.
+        │
 
-When disabled:
+        ▼
 
-- API unavailable → upload blocked.
+Presigned Upload
+
+        │
+
+        ▼
+
+CypherScan Scan
+
+        │
+
+        ▼
+
+Verdict: Clean
+
+        │
+
+        ▼
+
+File available inside Ghost
+```
+
+---
+
+## Fail Open / Fail Closed
+
+CypherScan supports two operating modes.
+
+### Fail Open
+
+Uploads continue if the scanning service is temporarily unavailable.
+
+Recommended for development environments.
+
+### Fail Closed
+
+Uploads are rejected when the scan cannot be completed.
+
+Recommended for production environments requiring strict upload enforcement.
 
 ---
 
@@ -128,13 +170,13 @@ When disabled:
 
 When `debug` is enabled, the adapter logs:
 
-- file name
+- File name
 - MIME type
-- file size
-- verdict
-- scan ID
-- decision
-- storage result
+- File size
+- Scan status
+- Scan verdict
+- Scan ID
+- Upload decision
 
 ---
 
@@ -147,20 +189,33 @@ Validated with:
 - API unavailable (`failOpen=true`)
 - API unavailable (`failOpen=false`)
 - Local storage
-- Ghost 6.49.x
+- Ghost CMS 6.x
 
 ---
 
 ## Roadmap
 
-- Shared Pre-Upload Guard
-- Decision Engine
-- CypherAI Explain
-- CypherAI Live
-- Enterprise Policies
+- Scan history
+- Detailed scan reports
+- Quarantine support
+- Policy-based upload rules
 
 ---
 
 ## License
 
-MIT
+MIT License
+
+Copyright (c) 2026 CypherNet Security Inc.
+
+See the LICENSE file for details.
+
+---
+
+## Links
+
+- Website: https://cyphernetsecurity.com
+- GitHub: https://github.com/cyphernetsecurity
+
+Built by CypherNet Security Inc.
+

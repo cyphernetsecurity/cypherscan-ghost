@@ -193,6 +193,27 @@ Validated with:
 
 ---
 
+## CypherScan Agent
+
+Ghost adapter scans use the canonical CypherScan API workflow:
+
+1. `POST /api/v1/upload/presign`
+2. Upload the file to the returned temporary URL
+3. `POST /api/v1/scan` with the returned `objectKey`
+
+The adapter sends a stable client identity to CypherScan:
+
+```text
+x-cypherscan-client: ghost-plugin
+```
+
+The presigned storage `PUT` remains storage-only and does not receive CypherScan authentication or client headers.
+
+With an active CypherScan Agent subscription, successful authenticated scans automatically become `API_INTEGRATION` Agent observations. No second Agent event call is required.
+
+Agent can then use those observations for meaningful-change detection, bounded verification, Controller attention decisions, alerts, and activity history.
+
+---
 ## Roadmap
 
 - Scan history
